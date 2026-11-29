@@ -84,6 +84,33 @@ def seed_initial_catalog_if_empty():
             db.add_all(products_data)
             db.commit()
 
+        # Seed Default Demo Customer if none exists
+        if db.query(Customer).count() == 0:
+            demo_customer = Customer(
+                customer_id="CUS001",
+                full_name="Ramesh Kumar",
+                mobile_number="9876543210",
+                email="customer@farm.com",
+                village="Madurai Rural",
+                password=hash_password("customer123"),
+                status="active"
+            )
+            db.add(demo_customer)
+            db.commit()
+
+        # Seed Default Demo Delivery Partner if none exists
+        if db.query(DeliveryPartner).count() == 0:
+            demo_partner = DeliveryPartner(
+                partner_id="DP001",
+                name="Murugan Delivery",
+                mobile_number="9123456780",
+                email="delivery@farm.com",
+                password=hash_password("delivery123"),
+                status="active"
+            )
+            db.add(demo_partner)
+            db.commit()
+
 seed_initial_catalog_if_empty()
 
 def run_db_migration():
