@@ -533,4 +533,40 @@ class FarmRescueDealResponse(BaseModel):
     tagline: str
 
 
+# Phase 6: AI Delivery Route Optimization Schemas
+class RouteStopResponse(BaseModel):
+    sequence_number: int
+    order_id: str
+    customer_name: str
+    customer_phone: Optional[str] = None
+    delivery_status: str
+    total_amount: float
+    address_line: str
+    village: Optional[str] = None
+    pincode: Optional[str] = None
+    latitude: float
+    longitude: float
+    item_count: int
+    leg_distance_km: float
+    cumulative_distance_km: float
+    estimated_arrival: str
+    estimated_travel_mins: float
+    directions_url: str
+
+
+class RouteOptimizationResponse(BaseModel):
+    hub: dict
+    total_stops: int
+    unoptimized_distance_km: float
+    optimized_distance_km: float
+    distance_saved_km: float
+    percentage_distance_saved: float
+    fuel_saved_liters: float
+    co2_saved_kg: float
+    estimated_total_time_mins: int
+    route_polyline: List[dict]
+    stops: List[RouteStopResponse]
+
+
+
 

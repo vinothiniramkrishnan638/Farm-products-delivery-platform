@@ -16,7 +16,7 @@
 | **Phase 3** | AI Product Recommendation System | Priority 1 | **Completed** | `/api/ai/recommendations/personalized`, `/api/ai/recommendations/frequently-bought-together/*`, `/api/ai/recommendations/similar/*` | Cosine Similarity, Basket Association Rules, Customer Affinity |
 | **Phase 4** | AI Demand Forecasting | Priority 1 | **Completed** | `/api/ai/forecasting/overview`, `/api/ai/forecasting/daily`, `/api/ai/forecasting/products`, `/api/ai/forecasting/seed-history` | Time-Series Regression, Seasonality Factor, Stockout Risk Modeling |
 | **Phase 5** | Smart Inventory & Food Waste Prediction | Priority 2 | **Completed** | `/api/ai/inventory/overview`, `/api/ai/inventory/perishability`, `/api/ai/inventory/discounts`, `/api/ai/inventory/rescue-deals` | Perishability Matrix, Days-of-Supply (DoS), Spoilage Risk Index, Dynamic Surplus Markdown Engine |
-| **Phase 6** | AI Delivery Route Optimization | Priority 2 | Not Started | — | Geocoding, TSP, Leaflet Map |
+| **Phase 6** | AI Delivery Route Optimization | Priority 2 | **Completed** | `/api/ai/delivery/route-optimization`, `/api/ai/delivery/hub-info` | Regional Geocoding, Great-Circle Haversine, 2-Opt TSP Solver, Turn-by-Turn Waypoints |
 | **Phase 7** | AI Business Intelligence Assistant | Priority 2 | Not Started | — | Text-to-SQL, NLQ, Recharts |
 | **Phase 8** | Multilingual Voice Assistant & Production | Priority 3 | Not Started | — | Web Speech API, Cloud Deploy |
 

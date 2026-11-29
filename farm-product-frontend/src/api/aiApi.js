@@ -67,5 +67,15 @@ export const getFarmRescueDeals = async () => {
     return await api.get("/ai/inventory/rescue-deals");
 };
 
+// Phase 6: AI Delivery Route Optimization APIs
+export const getOptimizedDeliveryRoute = async () => {
+    return await api.get("/ai/delivery/route-optimization");
+};
+
+export const getDeliveryHubInfo = async () => {
+    return await api.get("/ai/delivery/hub-info");
+};
+
+
 
 

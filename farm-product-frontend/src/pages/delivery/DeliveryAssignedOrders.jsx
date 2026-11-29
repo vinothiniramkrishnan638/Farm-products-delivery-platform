@@ -4,6 +4,7 @@ import Loader from "../../components/Loader";
 import StatusBadge from "../../components/StatusBadge";
 import DeliveryStatusBadge from "../../components/DeliveryStatusBadge";
 import DeliveryOrderDetailsModal from "../../components/delivery/DeliveryOrderDetailsModal";
+import RouteOptimizationMap from "../../components/delivery/RouteOptimizationMap";
 import {
   getMyAssignedOrders,
   updateDeliveryAssignmentStatus,
@@ -150,6 +151,11 @@ const DeliveryAssignedOrders = () => {
           {error}
         </div>
       )}
+
+      {/* AI Delivery Route Optimization Map & Turn-by-Turn Waypoints */}
+      <div className="mb-6">
+        <RouteOptimizationMap />
+      </div>
 
       {orders.length === 0 ? (
         <p className="text-center text-gray-400 text-sm py-12">

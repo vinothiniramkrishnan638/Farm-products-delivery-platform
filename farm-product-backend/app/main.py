@@ -46,7 +46,7 @@ from app.auth_utils import (
     ALGORITHM,
 )
 from fastapi.security import OAuth2PasswordBearer
-from app.api.routers import ai_chatbot, ai_recommendations, ai_forecasting, ai_inventory
+from app.api.routers import ai_chatbot, ai_recommendations, ai_forecasting, ai_inventory, ai_routes
 from app.ai_services.data_seeder import seed_synthetic_order_history
 
 Base.metadata.create_all(bind=engine)
@@ -185,6 +185,7 @@ app.include_router(ai_chatbot.router)
 app.include_router(ai_recommendations.router)
 app.include_router(ai_forecasting.router)
 app.include_router(ai_inventory.router)
+app.include_router(ai_routes.router)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 

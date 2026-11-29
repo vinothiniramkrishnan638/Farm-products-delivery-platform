@@ -22,8 +22,9 @@ from app.api.routers.ai_inventory import (
     get_discount_recommendations,
     get_public_farm_rescue_deals,
 )
+from app.api.routers.ai_routes import get_optimized_delivery_route, get_hub_info
 from app.schemas import AdminLoginRequest, CustomerLogin, DeliveryLoginRequest, ChatRequest
-from app.models import Customer, Admin
+from app.models import Customer, Admin, DeliveryPartner
 
 def run():
     print("=" * 65)
@@ -111,6 +112,29 @@ def run():
 
         deals = get_public_farm_rescue_deals(db=db)
         check("6d. Customer Farm Rescue Deals Feed", len(deals) > 0, f"{len(deals)} public deals available for shoppers")
+
+        # 7. Phase 6: AI Delivery Route Optimization
+        deliv_user = db.query(DeliveryPartner).filter_by(mobile_number="9123456780").first()
+        deliv_ctx = (deliv_user, None)
+
+        hub_meta = get_hub_info()
+        check("7a. Central Agro Dispatch Hub Coordinates", "latitude" in hub_meta and "name" in hub_meta, f"Hub: {hub_meta.get('name')} ({hub_meta.get('latitude')}, {hub_meta.get('longitude')})")
+
+        route_plan = get_optimized_delivery_route(auth_ctx=deliv_ctx, db=db)
+        stops_count = route_plan.total_stops if hasattr(route_plan, 'total_stops') else route_plan.get('total_stops', 0)
+        opt_km = route_plan.optimized_distance_km if hasattr(route_plan, 'optimized_distance_km') else route_plan.get('optimized_distance_km', 0)
+        saved_km = route_plan.distance_saved_km if hasattr(route_plan, 'distance_saved_km') else route_plan.get('distance_saved_km', 0)
+        pct_saved = route_plan.percentage_distance_saved if hasattr(route_plan, 'percentage_distance_saved') else route_plan.get('percentage_distance_saved', 0)
+        check("7b. 2-Opt TSP Route Optimization Solver", stops_count > 0, f"{stops_count} stops organized | {opt_km} km (Saved {saved_km} km / {pct_saved}%)")
+
+        fuel_l = route_plan.fuel_saved_liters if hasattr(route_plan, 'fuel_saved_liters') else route_plan.get('fuel_saved_liters', 0)
+        co2_kg = route_plan.co2_saved_kg if hasattr(route_plan, 'co2_saved_kg') else route_plan.get('co2_saved_kg', 0)
+        check("7c. Green Logistics Metrics (Fuel & CO2)", fuel_l >= 0, f"Saved {fuel_l} Liters fuel | Avoided {co2_kg} kg CO2 emissions")
+
+        first_stop = route_plan.stops[0] if hasattr(route_plan, 'stops') else route_plan.get('stops', [])[0]
+        first_eta = first_stop.estimated_arrival if hasattr(first_stop, 'estimated_arrival') else first_stop.get('estimated_arrival')
+        first_nav = first_stop.directions_url if hasattr(first_stop, 'directions_url') else first_stop.get('directions_url')
+        check("7d. Turn-by-Turn Waypoints with Dynamic ETA", len(first_eta) > 0 and "google.com/maps" in first_nav, f"Stop #1 ETA: {first_eta} | Nav URL generated")
 
         print("=" * 65)
         print(f"ALL TESTS COMPLETED: {passed} PASSED | {failed} FAILED")
