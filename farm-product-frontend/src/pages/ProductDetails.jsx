@@ -7,6 +7,7 @@ import Footer from "../components/Footer";
 import ProductImageGallery from "../components/ProductImageGallery";
 import QuantitySelector from "../components/QuantitySelector";
 import RelatedProducts from "../components/RelatedProducts";
+import FrequentlyBoughtTogether from "../components/recommendations/FrequentlyBoughtTogether";
 import { getProductById, getRelatedProducts, getPopularProducts } from "../api/productApi";
 import { useCart } from "../context/CartContext";
 import countryChicken from "../assets/country_chicken.jpg";
@@ -197,6 +198,8 @@ const ProductDetails = () => {
                 </div>
               </div>
             </div>
+
+            <FrequentlyBoughtTogether productId={product.id} />
 
             <RelatedProducts title="Related Products" products={relatedProducts} />
             <RelatedProducts title="Similar Products" products={similarProducts} />

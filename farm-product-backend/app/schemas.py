@@ -424,3 +424,19 @@ class ChatHistoryItem(BaseModel):
     language: str
     intent: Optional[str] = None
     created_at: Optional[str] = None
+
+
+# AI Recommendation Schemas
+class RecommendedProductResponse(BaseModel):
+    id: int
+    product_name: str
+    category_id: int
+    category_name: str
+    description: Optional[str] = None
+    price: float
+    stock: int
+    unit: str
+    product_image: Optional[str] = None
+    match_percentage: int
+    recommendation_reason: str
+

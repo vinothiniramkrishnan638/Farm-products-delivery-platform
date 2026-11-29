@@ -13,7 +13,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Phase 1** | Project Hardening & Resilient Architecture | Foundation | **Completed** | Clean modular routers | python-dotenv, SQLite fallback, PyJWT |
 | **Phase 2** | AI Farm Assistant Chatbot (Bilingual) | Priority 1 | **Completed** | `/api/ai/chat`, `/api/ai/chat/history`, `/api/ai/chat/clear`, `/api/ai/chat/suggestions` | Gemini API, RAG, Intent Detection, Tamil NLP |
-| **Phase 3** | AI Product Recommendation System | Priority 1 | Not Started | — | Scikit-learn, Content-based & Association Rules |
+| **Phase 3** | AI Product Recommendation System | Priority 1 | **Completed** | `/api/ai/recommendations/personalized`, `/api/ai/recommendations/frequently-bought-together/*`, `/api/ai/recommendations/similar/*` | Cosine Similarity, Basket Association Rules, Customer Affinity |
 | **Phase 4** | AI Demand Forecasting | Priority 1 | Not Started | — | Scikit-learn, Time-Series Regression |
 | **Phase 5** | Smart Inventory & Food Waste Prediction | Priority 2 | Not Started | — | Perishability scoring, Dynamic Discounting |
 | **Phase 6** | AI Delivery Route Optimization | Priority 2 | Not Started | — | Geocoding, TSP, Leaflet Map |

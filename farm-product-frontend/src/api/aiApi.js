@@ -19,3 +19,17 @@ export const clearChatHistory = async (conversationId) => {
 export const getChatSuggestions = async (language = "auto") => {
     return await api.get(`/ai/chat/suggestions?language=${encodeURIComponent(language)}`);
 };
+
+// AI Recommendation APIs
+export const getPersonalizedRecommendations = async (limit = 6) => {
+    return await api.get(`/ai/recommendations/personalized?limit=${limit}`);
+};
+
+export const getFrequentlyBoughtTogether = async (productId, limit = 4) => {
+    return await api.get(`/ai/recommendations/frequently-bought-together/${productId}?limit=${limit}`);
+};
+
+export const getSimilarProducts = async (productId, limit = 4) => {
+    return await api.get(`/ai/recommendations/similar/${productId}?limit=${limit}`);
+};
+

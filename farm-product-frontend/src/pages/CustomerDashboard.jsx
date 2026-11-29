@@ -7,6 +7,7 @@ import CategoryCard from "../components/CategoryCard";
 import ProductCard from "../components/ProductCard";
 import Loader from "../components/Loader";
 import Footer from "../components/Footer";
+import PersonalizedRecommendations from "../components/recommendations/PersonalizedRecommendations";
 import {
   getCategories,
   getFeaturedProducts,
@@ -93,6 +94,10 @@ const CustomerDashboard = () => {
       {!loading && !error && searchResults === null && (
         <>
           <HeroBanner />
+
+          <div className="px-4">
+            <PersonalizedRecommendations />
+          </div>
 
           <div id="categories" className="px-4 py-5 scroll-mt-[110px]">
             <p className="font-bold text-gray-800 mb-3">Shop by Category</p>
