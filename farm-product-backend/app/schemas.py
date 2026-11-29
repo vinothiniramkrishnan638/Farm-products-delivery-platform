@@ -440,3 +440,38 @@ class RecommendedProductResponse(BaseModel):
     match_percentage: int
     recommendation_reason: str
 
+
+# AI Demand Forecasting Schemas
+class DailyForecastPoint(BaseModel):
+    date: str
+    day_name: str
+    predicted_units: int
+    predicted_revenue: float
+    seasonality_factor: float
+    is_weekend: bool
+
+
+class ProductForecastItem(BaseModel):
+    product_id: int
+    product_name: str
+    category_name: str
+    current_stock: int
+    unit: str
+    price: float
+    predicted_7d_units: int
+    predicted_7d_revenue: float
+    stockout_risk: bool
+    suggested_restock_units: int
+
+
+class ForecastOverviewResponse(BaseModel):
+    forecast_period_days: int
+    total_predicted_revenue: float
+    total_predicted_units: int
+    model_confidence: str
+    historical_orders_analyzed: int
+    critical_stockout_alerts: List[dict]
+    top_demand_products: List[ProductForecastItem]
+    daily_trend: List[DailyForecastPoint]
+
+

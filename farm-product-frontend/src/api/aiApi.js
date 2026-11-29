@@ -33,3 +33,21 @@ export const getSimilarProducts = async (productId, limit = 4) => {
     return await api.get(`/ai/recommendations/similar/${productId}?limit=${limit}`);
 };
 
+// AI Demand Forecasting APIs
+export const getForecastOverview = async () => {
+    return await api.get("/ai/forecasting/overview");
+};
+
+export const getDailyDemandForecast = async (days = 7) => {
+    return await api.get(`/ai/forecasting/daily?days=${days}`);
+};
+
+export const getProductDemandRanking = async () => {
+    return await api.get("/ai/forecasting/products");
+};
+
+export const seedOrderHistory = async (targetCount = 35) => {
+    return await api.post(`/ai/forecasting/seed-history?target_count=${targetCount}`);
+};
+
+
