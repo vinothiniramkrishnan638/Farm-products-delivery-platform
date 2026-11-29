@@ -8,6 +8,7 @@ import ProductCard from "../components/ProductCard";
 import Loader from "../components/Loader";
 import Footer from "../components/Footer";
 import PersonalizedRecommendations from "../components/recommendations/PersonalizedRecommendations";
+import FarmRescueDeals from "../components/inventory/FarmRescueDeals";
 import {
   getCategories,
   getFeaturedProducts,
@@ -97,6 +98,9 @@ const CustomerDashboard = () => {
 
           <div className="px-4">
             <PersonalizedRecommendations />
+            <div className="px-4">
+              <FarmRescueDeals />
+            </div>
           </div>
 
           <div id="categories" className="px-4 py-5 scroll-mt-[110px]">

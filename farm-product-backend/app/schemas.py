@@ -475,3 +475,62 @@ class ForecastOverviewResponse(BaseModel):
     daily_trend: List[DailyForecastPoint]
 
 
+# AI Smart Inventory & Food Waste Prevention Schemas
+class PerishabilityItem(BaseModel):
+    product_id: int
+    product_name: str
+    category_id: int
+    category_name: str
+    current_stock: int
+    unit: str
+    price: float
+    shelf_life_days: int
+    daily_sales_velocity: float
+    days_of_supply: float
+    spoilage_index: float
+    spoilage_risk_level: str
+    excess_spoilage_units: int
+    potential_loss_value: float
+    salvageable_revenue: float
+
+
+class DiscountRecommendation(BaseModel):
+    product_id: int
+    product_name: str
+    current_stock: int
+    unit: str
+    original_price: float
+    discount_percentage: int
+    discounted_price: float
+    units_to_discount: int
+    expected_velocity_lift: str
+    reason: str
+    badge_label: str
+
+
+class InventoryOverviewResponse(BaseModel):
+    total_products_monitored: int
+    healthy_inventory_count: int
+    at_risk_products_count: int
+    total_potential_loss_value: float
+    estimated_salvageable_revenue: float
+    waste_prevention_score: str
+    critical_spoilage_alerts: List[dict]
+    discount_recommendations: List[DiscountRecommendation]
+
+
+class FarmRescueDealResponse(BaseModel):
+    product_id: int
+    product_name: str
+    category_name: str
+    product_image: Optional[str] = None
+    unit: str
+    original_price: float
+    discounted_price: float
+    discount_percentage: int
+    badge: str
+    available_stock: int
+    tagline: str
+
+
+

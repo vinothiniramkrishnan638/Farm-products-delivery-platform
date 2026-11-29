@@ -50,4 +50,22 @@ export const seedOrderHistory = async (targetCount = 35) => {
     return await api.post(`/ai/forecasting/seed-history?target_count=${targetCount}`);
 };
 
+// AI Smart Inventory & Food Waste Prevention APIs
+export const getInventoryOverview = async () => {
+    return await api.get("/ai/inventory/overview");
+};
+
+export const getPerishabilityAnalysis = async () => {
+    return await api.get("/ai/inventory/perishability");
+};
+
+export const getDiscountRecommendations = async () => {
+    return await api.get("/ai/inventory/discounts");
+};
+
+export const getFarmRescueDeals = async () => {
+    return await api.get("/ai/inventory/rescue-deals");
+};
+
+
 

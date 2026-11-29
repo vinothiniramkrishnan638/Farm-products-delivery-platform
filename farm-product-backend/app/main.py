@@ -46,7 +46,7 @@ from app.auth_utils import (
     ALGORITHM,
 )
 from fastapi.security import OAuth2PasswordBearer
-from app.api.routers import ai_chatbot, ai_recommendations, ai_forecasting
+from app.api.routers import ai_chatbot, ai_recommendations, ai_forecasting, ai_inventory
 from app.ai_services.data_seeder import seed_synthetic_order_history
 
 Base.metadata.create_all(bind=engine)
@@ -120,36 +120,38 @@ seed_initial_catalog_if_empty()
 def run_db_migration():
     from sqlalchemy import text
     try:
-        with engine.connect() as conn:
-            trans = conn.begin()
-            try:
+        if engine.dialect.name == "mysql":
+            with engine.connect() as conn:
                 try:
                     conn.execute(text("ALTER TABLE admins ADD COLUMN email VARCHAR(100) NULL UNIQUE;"))
-                except Exception as ex:
-                    if "Duplicate column name" not in str(ex) and "duplicate" not in str(ex).lower():
-                        pass
-
+                except Exception:
+                    pass
                 try:
                     conn.execute(text("ALTER TABLE orders ADD COLUMN delivery_partner_name VARCHAR(100) NULL;"))
-                except Exception as ex:
-                    if "Duplicate column name" not in str(ex) and "duplicate" not in str(ex).lower():
-                        pass
+                except Exception:
+                    pass
+                conn.commit()
 
-                res = conn.execute(text("SELECT id FROM admins WHERE mobile_number = '8888888888' OR email = 'admin@farm.com'")).fetchone()
-                hashed_pw = hash_password("adminpassword123")
-                if res:
-                    conn.execute(
-                        text("UPDATE admins SET email = 'admin@farm.com', password = :password, full_name = 'System Admin' WHERE id = :id"),
-                        {"password": hashed_pw, "id": res[0]}
-                    )
-                else:
-                    conn.execute(
-                        text("INSERT INTO admins (admin_id, full_name, mobile_number, email, password) VALUES ('ADM001', 'System Admin', '8888888888', 'admin@farm.com', :password)"),
-                        {"password": hashed_pw}
-                    )
-                trans.commit()
-            except Exception as e:
-                trans.rollback()
+        # Ensure default System Admin exists
+        with SessionLocal() as db:
+            admin = db.query(Admin).filter(
+                (Admin.mobile_number == "8888888888") | (Admin.email == "admin@farm.com")
+            ).first()
+            hashed_pw = hash_password("adminpassword123")
+            if admin:
+                admin.email = "admin@farm.com"
+                admin.password = hashed_pw
+                admin.full_name = "System Admin"
+            else:
+                new_admin = Admin(
+                    admin_id="ADM001",
+                    full_name="System Admin",
+                    mobile_number="8888888888",
+                    email="admin@farm.com",
+                    password=hashed_pw
+                )
+                db.add(new_admin)
+            db.commit()
     except Exception as e:
         pass
 
@@ -159,17 +161,30 @@ app = FastAPI(title="Village Fresh API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
-    allow_origin_regex=r"https://farm-products-delivery-platform.*\.vercel\.app",
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "https://farm-products-delivery-platform.vercel.app"
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+@app.get("/")
+def read_root():
+    return {
+        "status": "running",
+        "message": "Village Fresh AI Agriculture Platform Backend is online",
+        "version": "2.0.0"
+    }
+
 # Include AI Chatbot & Services Router
 app.include_router(ai_chatbot.router)
 app.include_router(ai_recommendations.router)
 app.include_router(ai_forecasting.router)
+app.include_router(ai_inventory.router)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 

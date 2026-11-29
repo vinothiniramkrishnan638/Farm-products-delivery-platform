@@ -32,7 +32,8 @@ try:
 except Exception as e:
     if USE_SQLITE_FALLBACK:
         sqlite_file = Path(__file__).resolve().parent.parent / "farm_delivery.db"
-        sqlite_url = f"sqlite:///{sqlite_file}"
+        sqlite_file.parent.mkdir(parents=True, exist_ok=True)
+        sqlite_url = f"sqlite:///{sqlite_file.resolve().as_posix()}"
         logger.warning(
             "MySQL connection to %s:%s failed (%s). Falling back to local SQLite database: %s",
             DB_HOST, DB_PORT, str(e), sqlite_url

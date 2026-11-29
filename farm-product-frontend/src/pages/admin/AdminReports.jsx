@@ -3,6 +3,7 @@ import Loader from "../../components/Loader";
 import SummaryCard from "../../components/admin/SummaryCard";
 import ForecastTrendChart from "../../components/forecasting/ForecastTrendChart";
 import StockoutAlertPanel from "../../components/forecasting/StockoutAlertPanel";
+import InventoryHealthPanel from "../../components/inventory/InventoryHealthPanel";
 import { getForecastOverview, seedOrderHistory } from "../../api/aiApi";
 
 const AdminReports = () => {
@@ -123,6 +124,9 @@ const AdminReports = () => {
           <StockoutAlertPanel alerts={forecast.critical_stockout_alerts} />
         </div>
       </div>
+
+      {/* AI Smart Inventory & Food Waste Prevention Health Panel */}
+      <InventoryHealthPanel />
 
       {/* Product-Level Demand Ranking Table */}
       <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs">
