@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import or_,func as sql_func
 
-from app.database import Base, engine, get_db
+from app.database import Base, engine, get_db, SessionLocal
 from app.models import Customer, Category, Product, Cart, CustomerAddress, Order, OrderItem, OrderStatusHistory, Admin, DeliveryPartner, DeliveryAssignment
 from app.schemas import (
     CustomerRegister, CustomerLogin, SendOtpRequest, VerifyOtpRequest,
@@ -34,67 +34,112 @@ from app.auth_utils import (
     generate_otp,
     verify_otp,
 )
-from jose import jwt, JWTError
+from app.auth_utils import (
+    hash_password,
+    verify_password,
+    create_access_token,
+    generate_otp,
+    verify_otp,
+    jwt,
+    JWTError,
+    SECRET_KEY,
+    ALGORITHM,
+)
 from fastapi.security import OAuth2PasswordBearer
+from app.api.routers import ai_chatbot
 
 Base.metadata.create_all(bind=engine)
 
+def seed_initial_catalog_if_empty():
+    from app.models import Category, Product
+    with SessionLocal() as db:
+        if db.query(Category).count() == 0:
+            categories_data = [
+                Category(id=1, category_name="Milk & Dairy", category_image="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=2, category_name="Goat Farm", category_image="https://images.unsplash.com/photo-1524024412-3e1209782377?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=3, category_name="Chicken Farm", category_image="https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=4, category_name="Eggs", category_image="https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=5, category_name="Fresh Water Fish", category_image="https://images.unsplash.com/photo-1534482421-64566f976cfa?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=6, category_name="Sea Fish", category_image="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=7, category_name="Fresh Water Prawn", category_image="https://images.unsplash.com/photo-1559737753-5d9059e3542a?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=8, category_name="Sea Prawn", category_image="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=9, category_name="Crab", category_image="https://images.unsplash.com/photo-1551248429-40975aa4de74?auto=format&fit=crop&q=80&w=300", status="active"),
+                Category(id=10, category_name="Meat", category_image="https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&q=80&w=300", status="active"),
+            ]
+            db.add_all(categories_data)
+            db.commit()
+
+            products_data = [
+                Product(id=1, category_id=1, product_name="Fresh Cow Milk", description="Pure organic fresh cow milk from local village cows", product_image="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&q=80&w=400", price=45.00, stock=100, unit="Litre", is_featured=True, is_popular=True, status="active"),
+                Product(id=2, category_id=1, product_name="Goat Milk", description="Fresh raw goat milk, easy to digest and highly nutritious", product_image="https://images.unsplash.com/photo-1527153857715-3908f2ae5e81?auto=format&fit=crop&q=80&w=400", price=80.00, stock=50, unit="Litre", is_featured=True, is_popular=False, status="active"),
+                Product(id=3, category_id=2, product_name="Goat Meat", description="Tender and fresh goat meat cut clean", product_image="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=400", price=750.00, stock=20, unit="Kg", is_featured=False, is_popular=True, status="active"),
+                Product(id=4, category_id=3, product_name="Country Chicken", description="Free-range healthy country chicken", product_image="https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&q=80&w=400", price=350.00, stock=30, unit="Kg", is_featured=True, is_popular=True, status="active"),
+                Product(id=5, category_id=4, product_name="Country Eggs", description="Nutritious brown eggs from free-range country chickens", product_image="https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&q=80&w=400", price=8.00, stock=200, unit="Piece", is_featured=True, is_popular=False, status="active"),
+                Product(id=6, category_id=5, product_name="Fresh Water Fish (Rohu)", description="Freshly caught river Rohu fish", product_image="https://images.unsplash.com/photo-1534482421-64566f976cfa?auto=format&fit=crop&q=80&w=400", price=180.00, stock=15, unit="Kg", is_featured=False, is_popular=True, status="active"),
+                Product(id=7, category_id=6, product_name="Sea Fish (Sardine)", description="Fresh sea sardine fish rich in Omega-3", product_image="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&q=80&w=400", price=120.00, stock=40, unit="Kg", is_featured=False, is_popular=False, status="active"),
+                Product(id=8, category_id=7, product_name="Fresh Water Prawn", description="Jumbo prawns caught from local freshwater lakes", product_image="https://images.unsplash.com/photo-1559737753-5d9059e3542a?auto=format&fit=crop&q=80&w=400", price=450.00, stock=25, unit="Kg", is_featured=True, is_popular=True, status="active"),
+                Product(id=9, category_id=8, product_name="Sea Prawn", description="Fresh tiger sea prawns clean and whole", product_image="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&q=80&w=400", price=550.00, stock=15, unit="Kg", is_featured=False, is_popular=False, status="active"),
+                Product(id=10, category_id=9, product_name="Mud Crab", description="Large fresh mud crabs caught daily", product_image="https://images.unsplash.com/photo-1551248429-40975aa4de74?auto=format&fit=crop&q=80&w=400", price=600.00, stock=10, unit="Piece", is_featured=False, is_popular=True, status="active"),
+            ]
+            db.add_all(products_data)
+            db.commit()
+
+seed_initial_catalog_if_empty()
+
 def run_db_migration():
     from sqlalchemy import text
-    with engine.connect() as conn:
-        trans = conn.begin()
-        try:
+    try:
+        with engine.connect() as conn:
+            trans = conn.begin()
             try:
-                conn.execute(text("ALTER TABLE admins ADD COLUMN email VARCHAR(100) NULL UNIQUE;"))
-            except Exception as ex:
-                if "Duplicate column name" not in str(ex):
-                    raise ex
+                try:
+                    conn.execute(text("ALTER TABLE admins ADD COLUMN email VARCHAR(100) NULL UNIQUE;"))
+                except Exception as ex:
+                    if "Duplicate column name" not in str(ex) and "duplicate" not in str(ex).lower():
+                        pass
 
-            try:
-                conn.execute(text("ALTER TABLE orders ADD COLUMN delivery_partner_name VARCHAR(100) NULL;"))
-            except Exception as ex:
-                if "Duplicate column name" not in str(ex):
-                    raise ex
+                try:
+                    conn.execute(text("ALTER TABLE orders ADD COLUMN delivery_partner_name VARCHAR(100) NULL;"))
+                except Exception as ex:
+                    if "Duplicate column name" not in str(ex) and "duplicate" not in str(ex).lower():
+                        pass
 
-            res = conn.execute(text("SELECT id FROM admins WHERE mobile_number = '8888888888' OR email = 'admin@farm.com'")).fetchone()
-            hashed_pw = hash_password("adminpassword123")
-            if res:
-                conn.execute(
-                    text("UPDATE admins SET email = 'admin@farm.com', password = :password, full_name = 'System Admin' WHERE id = :id"),
-                    {"password": hashed_pw, "id": res[0]}
-                )
-            else:
-                conn.execute(
-                    text("INSERT INTO admins (admin_id, full_name, mobile_number, email, password) VALUES ('ADM001', 'System Admin', '8888888888', 'admin@farm.com', :password)"),
-                    {"password": hashed_pw}
-                )
-            trans.commit()
-            print("DB migration completed successfully inside Uvicorn reload loop.")
-        except Exception as e:
-            trans.rollback()
-            print("DB migration failed inside Uvicorn reload loop:", e)
+                res = conn.execute(text("SELECT id FROM admins WHERE mobile_number = '8888888888' OR email = 'admin@farm.com'")).fetchone()
+                hashed_pw = hash_password("adminpassword123")
+                if res:
+                    conn.execute(
+                        text("UPDATE admins SET email = 'admin@farm.com', password = :password, full_name = 'System Admin' WHERE id = :id"),
+                        {"password": hashed_pw, "id": res[0]}
+                    )
+                else:
+                    conn.execute(
+                        text("INSERT INTO admins (admin_id, full_name, mobile_number, email, password) VALUES ('ADM001', 'System Admin', '8888888888', 'admin@farm.com', :password)"),
+                        {"password": hashed_pw}
+                    )
+                trans.commit()
+            except Exception as e:
+                trans.rollback()
+    except Exception as e:
+        pass
 
 run_db_migration()
 
-app = FastAPI()
+app = FastAPI(title="Village Fresh API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],
     allow_origin_regex=r"https://farm-products-delivery-platform.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.get("/")
-def read_root():
-    return {"status": "running", "message": "Farm Products Delivery Platform Backend is online"}
+# Include AI Chatbot & Services Router
+app.include_router(ai_chatbot.router)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-SECRET_KEY = "your_secret_key_change_this"
-ALGORITHM = "HS256"
 
 def get_current_customer(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     credentials_exception = HTTPException(status_code=401, detail="Could not validate credentials")

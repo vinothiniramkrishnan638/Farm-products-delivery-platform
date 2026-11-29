@@ -156,3 +156,17 @@ class DeliveryAssignment(Base):
 
     partner: Mapped["DeliveryPartner"] = relationship("DeliveryPartner", back_populates="assignments")
     order: Mapped["Order"] = relationship("Order")
+
+
+class AiChatMessage(Base):
+    __tablename__ = "ai_chat_messages"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    conversation_id = Column(String(50), nullable=False, index=True)
+    user_role = Column(String(20), nullable=False, default="customer")
+    user_id = Column(String(50), nullable=True)
+    user_message = Column(Text, nullable=False)
+    bot_response = Column(Text, nullable=False)
+    language = Column(String(10), nullable=False, default="en")
+    intent = Column(String(50), nullable=True)
+    created_at = Column(TIMESTAMP, server_default=func.now())

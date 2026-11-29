@@ -36,6 +36,7 @@ import DeliveryDashboardHome from "./pages/delivery/DeliveryDashboardHome";
 import DeliveryAssignedOrders from "./pages/delivery/DeliveryAssignedOrders";
 import DeliveryHistory from "./pages/delivery/DeliveryHistory";
 import DeliveryProfile from "./pages/delivery/DeliveryProfile";
+import AiChatWidget from "./components/chat/AiChatWidget";
 
 function App() {
   return (
@@ -166,6 +167,7 @@ function App() {
                   <Route path="profile" element={<DeliveryProfile />} />
                 </Route>
               </Routes>
+              <AiChatWidget />
             </BrowserRouter>
           </CartProvider>
         </DeliveryAuthProvider>

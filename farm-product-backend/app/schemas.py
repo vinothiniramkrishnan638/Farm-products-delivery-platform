@@ -399,3 +399,28 @@ class DeliveryOrderDetailResponse(BaseModel):
     delivery_address: str
     total_amount: float
     items: List[DeliveryOrderItemResponse]
+
+
+# AI Assistant & Chatbot Schemas
+class ChatRequest(BaseModel):
+    message: str
+    conversation_id: Optional[str] = None
+    language: Optional[str] = "auto"
+
+
+class ChatResponse(BaseModel):
+    response: str
+    conversation_id: str
+    language: str
+    intent: str
+    suggested_actions: Optional[List[str]] = None
+    context_data: Optional[dict] = None
+
+
+class ChatHistoryItem(BaseModel):
+    id: int
+    user_message: str
+    bot_response: str
+    language: str
+    intent: Optional[str] = None
+    created_at: Optional[str] = None
