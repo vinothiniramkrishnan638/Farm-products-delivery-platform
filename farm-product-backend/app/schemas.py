@@ -568,5 +568,31 @@ class RouteOptimizationResponse(BaseModel):
     stops: List[RouteStopResponse]
 
 
+# Phase 7: AI Business Intelligence & Conversational Analytics Schemas
+class BIQueryRequest(BaseModel):
+    query: str
+
+
+class BIKeyMetric(BaseModel):
+    label: str
+    value: Any
+
+
+class BIChartData(BaseModel):
+    labels: List[str]
+    datasets: List[dict]
+
+
+class BIQueryResponse(BaseModel):
+    query_type: str
+    summary: str
+    chart_type: str
+    chart_data: BIChartData
+    table_columns: List[str]
+    table_data: List[dict]
+    key_metrics: List[BIKeyMetric]
+
+
+
 
 

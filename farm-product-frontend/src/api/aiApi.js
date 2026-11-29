@@ -76,6 +76,16 @@ export const getDeliveryHubInfo = async () => {
     return await api.get("/ai/delivery/hub-info");
 };
 
+// Phase 7: AI Business Intelligence & Conversational Analytics APIs
+export const queryBusinessIntelligence = async (queryText) => {
+    return await api.post("/ai/bi/query", { query: queryText });
+};
+
+export const getBiSuggestions = async () => {
+    return await api.get("/ai/bi/suggestions");
+};
+
+
 
 
 

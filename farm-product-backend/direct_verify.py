@@ -23,7 +23,8 @@ from app.api.routers.ai_inventory import (
     get_public_farm_rescue_deals,
 )
 from app.api.routers.ai_routes import get_optimized_delivery_route, get_hub_info
-from app.schemas import AdminLoginRequest, CustomerLogin, DeliveryLoginRequest, ChatRequest
+from app.api.routers.ai_bi import ask_business_intelligence, get_bi_suggestions
+from app.schemas import AdminLoginRequest, CustomerLogin, DeliveryLoginRequest, ChatRequest, BIQueryRequest
 from app.models import Customer, Admin, DeliveryPartner
 
 def run():
@@ -135,6 +136,22 @@ def run():
         first_eta = first_stop.estimated_arrival if hasattr(first_stop, 'estimated_arrival') else first_stop.get('estimated_arrival')
         first_nav = first_stop.directions_url if hasattr(first_stop, 'directions_url') else first_stop.get('directions_url')
         check("7d. Turn-by-Turn Waypoints with Dynamic ETA", len(first_eta) > 0 and "google.com/maps" in first_nav, f"Stop #1 ETA: {first_eta} | Nav URL generated")
+
+        # 8. Phase 7: AI Business Intelligence & Conversational Analytics
+        bi_sugg = get_bi_suggestions(current_admin=adm_user)
+        check("8a. BI Suggestion Prompts Feed", len(bi_sugg.get("suggestions", [])) >= 4, f"{len(bi_sugg.get('suggestions', []))} analytical query suggestions")
+
+        bi_cat = ask_business_intelligence(BIQueryRequest(query="Show me revenue by category"), current_admin=adm_user, db=db)
+        cat_labels = bi_cat.chart_data.labels if hasattr(bi_cat, 'chart_data') else bi_cat.get('chart_data', {}).get('labels', [])
+        check("8b. Natural Language Category Revenue Query", len(cat_labels) > 0, f"{len(cat_labels)} category breakdown slices computed")
+
+        bi_top = ask_business_intelligence(BIQueryRequest(query="Which products are selling the most units?"), current_admin=adm_user, db=db)
+        top_summary = bi_top.summary if hasattr(bi_top, 'summary') else bi_top.get('summary', '')
+        check("8c. Best Seller Product Analytics Query", len(top_summary) > 20, f"Synthesis: {top_summary[:45]}...")
+
+        bi_funnel = ask_business_intelligence(BIQueryRequest(query="What is the order status funnel?"), current_admin=adm_user, db=db)
+        funnel_rows = bi_funnel.table_data if hasattr(bi_funnel, 'table_data') else bi_funnel.get('table_data', [])
+        check("8d. Order Fulfillment Funnel Query", len(funnel_rows) > 0, f"{len(funnel_rows)} order status stages analyzed")
 
         print("=" * 65)
         print(f"ALL TESTS COMPLETED: {passed} PASSED | {failed} FAILED")

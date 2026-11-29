@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Loader from "../../components/Loader";
 import { Link } from "react-router-dom";
 import SummaryCard from "../../components/admin/SummaryCard";
+import ConversationalBiAssistant from "../../components/admin/ConversationalBiAssistant";
 import { getDashboardSummary } from "../../api/adminApi";
 
 const AdminDashboardHome = () => {
@@ -64,6 +65,11 @@ const AdminDashboardHome = () => {
           <span>View Forecast Reports</span>
           <span>➔</span>
         </Link>
+      </div>
+
+      {/* AI Business Intelligence & Conversational Analytics Assistant */}
+      <div className="mt-8">
+        <ConversationalBiAssistant />
       </div>
     </div>
   );
